@@ -14,6 +14,7 @@ import 'package:jiburo_app/features/lost_post/providers/add_post_state.dart';
 import 'package:jiburo_app/features/lost_post/providers/location_state.dart';
 import 'package:jiburo_app/core/theme/app_colors.dart';
 import 'package:kakao_map_sdk/kakao_map_sdk.dart';
+import 'package:jiburo_app/core/config/dev_flags.dart';
 
 class KakaoMapScreen extends ConsumerStatefulWidget {
   final void Function() onTap;
@@ -248,7 +249,15 @@ class _KakaoMapScreenState extends ConsumerState<KakaoMapScreen> {
           SizedBox.expand(
             child: AbsorbPointer(
               absorbing: !isMapReady,
-              child: KakaoMap(
+              // 에뮬레이터(x86_64)에서는 카카오맵 네이티브 라이브러리가 없어
+              // KakaoMap 위젯을 그리면 크래시하므로 대체 화면을 보여줌.
+              // (SKIP_KAKAO_MAP=true 로 실행했을 때만 적용, 평소에는 지도 그대로 사용)
+              child: isEmulator
+                  ? const ColoredBox(
+                color: Color(0xFFE0E0E0),
+                child: Center(child: Text('에뮬레이터: 지도 비활성화')),
+              )
+                  :KakaoMap(
                 option: KakaoMapOption(position: initialPos, zoomLevel: 16),
 
                 onMapReady: (controller) async {
@@ -310,7 +319,8 @@ class _KakaoMapScreenState extends ConsumerState<KakaoMapScreen> {
               ),
             ),
 
-          if (!isMapReady)
+          // 지도를 건너뛰는 모드에서는 onMapReady가 호출되지 않으므로 스켈레톤을 숨김
+          if (!isMapReady && !isEmulator )
             Positioned.fill(
               child: Image.asset(
                 'assets/images/map_skeleton.png',

@@ -9,6 +9,7 @@ import 'package:jiburo_app/features/common_code/providers/common_code_provider.d
 import 'package:jiburo_app/features/lost_post/providers/location_state.dart';
 import 'package:jiburo_app/core/theme/app_colors.dart';
 import 'package:kakao_map_sdk/kakao_map_sdk.dart';
+import 'package:jiburo_app/core/config/dev_flags.dart';
 
 class SplashLoadingScreen extends ConsumerStatefulWidget {
   const SplashLoadingScreen({super.key});
@@ -36,6 +37,7 @@ class _SplashLoadingScreenState extends ConsumerState<SplashLoadingScreen> {
   }
 
   Future<void> _initKakaoMap() async {
+    if (isEmulator) return; // 에뮬레이터(x86_64)에서는 SDK 초기화 건너뜀
     await KakaoMapSdk.instance.initialize('54b8d7c26f777cbf09b20c3760b731d5');
   }
 
