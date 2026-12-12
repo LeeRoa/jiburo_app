@@ -75,8 +75,9 @@ class MyPageScreen extends ConsumerWidget {
                 children: [
                   const _ProfileCard(),
                   const SizedBox(height: 8),
-                  const _LevelCard(),
-                  const SizedBox(height: 8),
+                  // 26.12.12 내 레벨 제거
+                  // const _LevelCard(),
+                  // const SizedBox(height: 8),
                   const _MyPostsCard(),
                   const SizedBox(height: 8),
                   const _MyActivitiesCard(),
@@ -246,49 +247,50 @@ class _ProfileCard extends ConsumerWidget {
   }
 }
 
-class _LevelCard extends ConsumerWidget {
-  const _LevelCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(myProfileProvider).valueOrNull;
-    final level = profile?.level ?? 1;
-    final xp = profile?.xp ?? 0;
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Text('내 레벨', style: AppFonts.b2nSB),
-          Row(
-            spacing: 12,
-            children: [
-              Text(
-                'LV. $level',
-                style: AppFonts.b2nSB.copyWith(color: AppColors.point50),
-              ),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: LinearProgressIndicator(
-                    value: xp / UserProfile.xpPerLevel,
-                    minHeight: 8,
-                    backgroundColor: AppColors.neutral95,
-                    color: AppColors.point50,
-                  ),
-                ),
-              ),
-              Text(
-                'XP $xp/${UserProfile.xpPerLevel}',
-                style: AppFonts.c2R.copyWith(color: AppColors.neutral60),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+// 26.12.12 내 레벨 제거
+// class _LevelCard extends ConsumerWidget {
+//   const _LevelCard();
+//
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     final profile = ref.watch(myProfileProvider).valueOrNull;
+//     final level = profile?.level ?? 1;
+//     final xp = profile?.xp ?? 0;
+//     return _Card(
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         spacing: 12,
+//         children: [
+//           Text('내 레벨', style: AppFonts.b2nSB),
+//           Row(
+//             spacing: 12,
+//             children: [
+//               Text(
+//                 'LV. $level',
+//                 style: AppFonts.b2nSB.copyWith(color: AppColors.point50),
+//               ),
+//               Expanded(
+//                 child: ClipRRect(
+//                   borderRadius: BorderRadius.circular(100),
+//                   child: LinearProgressIndicator(
+//                     value: xp / UserProfile.xpPerLevel,
+//                     minHeight: 8,
+//                     backgroundColor: AppColors.neutral95,
+//                     color: AppColors.point50,
+//                   ),
+//                 ),
+//               ),
+//               Text(
+//                 'XP $xp/${UserProfile.xpPerLevel}',
+//                 style: AppFonts.c2R.copyWith(color: AppColors.neutral60),
+//               ),
+//             ],
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 class _MyPostsCard extends ConsumerWidget {
   const _MyPostsCard();
