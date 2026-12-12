@@ -84,7 +84,6 @@ class MyPageScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   _MenuCard(
                     items: [
-                      _MenuItem('계정 관리', () => _comingSoon(context)),
                       _MenuItem('알림·위치 설정', () => _comingSoon(context)),
                       _MenuItem('공지사항', () => _comingSoon(context)),
                       _MenuItem('1:1 문의하기', () => _comingSoon(context)),
