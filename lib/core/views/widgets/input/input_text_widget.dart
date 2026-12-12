@@ -72,11 +72,8 @@ class _InputTextWidgetState extends State<InputTextWidget> {
           controller: controller,
           onChanged: widget.onChanged,
           minLines: widget.isText ? null : 1,
-          maxLines: widget.isText
-              ? null
-              : widget.isChat
-              ? 5
-              : 1,
+          // 채팅 입력창의 최대 높이는 부모(ChatInputBar)에서 제한
+          maxLines: isTexting ? null : 1,
           expands: widget.isText ? true : false,
           keyboardType:
               widget.inputType ??

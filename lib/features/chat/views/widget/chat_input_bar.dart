@@ -58,10 +58,14 @@ class _ChatInputBarState extends State<ChatInputBar> {
             ),
           ),
           Expanded(
-            child: InputTextWidget(
-              controller: controller,
-              placeHolder: '텍스트를 입력해 주세요.',
-              isChat: true,
+            child: ConstrainedBox(
+              // 최대 높이를 넘으면 입력창 안에서 스크롤
+              constraints: const BoxConstraints(maxHeight: 144),
+              child: InputTextWidget(
+                controller: controller,
+                placeHolder: '텍스트를 입력해 주세요.',
+                isChat: true,
+              ),
             ),
           ),
           GestureDetector(
