@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:jiburo_app/core/routes/app_paths.dart';
 import 'package:jiburo_app/core/utils/unfocus_input.dart';
 import 'package:jiburo_app/core/views/widgets/map/map_screen.dart';
 import 'package:jiburo_app/core/views/widgets/app-bar/index_app_bar.dart';
 import 'package:jiburo_app/core/views/widgets/plain_layout.dart';
-import 'package:jiburo_app/features/lost_post/providers/add_post_provider.dart';
 
 class AddPostLayout extends StatelessWidget {
   final bool hasMap;
