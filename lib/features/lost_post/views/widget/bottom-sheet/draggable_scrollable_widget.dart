@@ -12,6 +12,7 @@ import 'package:jiburo_app/features/lost_post/views/widget/post_card.dart';
 import 'package:jiburo_app/features/user/providers/user_providers.dart';
 import 'package:jiburo_app/core/theme/app_colors.dart';
 import 'package:jiburo_app/core/theme/app_fonts.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 import 'sheet_box.dart';
 import 'sheet_handle_widget.dart';
 import 'sheet_header.dart';
@@ -80,7 +81,8 @@ class _DraggableScrollableWidgetState
     if (!requireLogin(context, ref)) return;
     try {
       await ref.read(likedPostIdsProvider.notifier).toggle(postId);
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,

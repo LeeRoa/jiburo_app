@@ -20,6 +20,7 @@ import 'package:jiburo_app/features/lost_post/views/add-post/widget/add_image_bo
 import 'package:jiburo_app/features/lost_post/views/add-post/widget/image_info_box.dart';
 import 'package:jiburo_app/features/lost_post/views/add-post/widget/image_info_text.dart';
 import 'package:jiburo_app/features/lost_post/views/add-post/widget/add_step.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class AddPostThirdScreen extends ConsumerStatefulWidget {
   const AddPostThirdScreen({super.key});
@@ -85,7 +86,8 @@ class _AddPostThirdScreenState extends ConsumerState<AddPostThirdScreen> {
       if (!mounted) return;
       ref.read(addPostProvider.notifier).setUploadImages(keys);
       context.push(AppPaths.addPostLast);
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('사진 업로드에 실패했어요. 잠시 후 다시 시도해 주세요')),

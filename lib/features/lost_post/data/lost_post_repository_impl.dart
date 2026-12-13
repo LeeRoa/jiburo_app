@@ -12,6 +12,7 @@ import 'package:jiburo_app/features/lost_post/dto/lost_post_detail.dart';
 import 'package:jiburo_app/features/lost_post/dto/post_summary.dart';
 import 'package:jiburo_app/features/lost_post/dto/presigned_url_request.dto.dart';
 import 'package:jiburo_app/features/lost_post/dto/presigned_url_response.dto.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class LostPostRepositoryImpl implements LostPostRepository {
   final Dio dio;
@@ -59,7 +60,7 @@ class LostPostRepositoryImpl implements LostPostRepository {
     // 인터셉터가 없는 별도 Dio로 업로드한다. Content-Type은 서버가 서명한 값 그대로 보낸다.
     final contentType =
         apiResponse.data!.contentType ?? 'image/${extension.toLowerCase()}';
-    await Dio().put(
+    await (Dio()..interceptors.add(ErrorLogInterceptor())).put(
       presignedUrl,
       data: file.openRead(),
       options: Options(

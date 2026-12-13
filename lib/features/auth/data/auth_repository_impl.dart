@@ -9,6 +9,7 @@ import 'package:jiburo_app/core/network/dio_client.dart';
 import 'package:jiburo_app/core/network/token_holder.dart';
 import 'package:jiburo_app/core/storage/secure_storage_service.dart';
 import 'package:jiburo_app/features/auth/domain/auth_repository.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -141,6 +142,7 @@ class AuthRepositoryImpl implements AuthRepository {
         receiveTimeout: const Duration(seconds: 5),
       ),
     );
+    pureDio.interceptors.add(ErrorLogInterceptor());
 
     final response = await pureDio.post(
       ApiEndpoints.authReissue,

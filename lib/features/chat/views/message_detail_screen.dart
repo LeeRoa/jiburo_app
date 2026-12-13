@@ -18,6 +18,7 @@ import 'package:jiburo_app/features/chat/views/widget/chat_input_bar.dart';
 import 'package:jiburo_app/features/chat/views/widget/chat_post_card.dart';
 import 'package:jiburo_app/features/chat/views/widget/chat_room_menu.dart';
 import 'package:jiburo_app/features/lost_post/services/image_compress_service.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class MessageDetailScreen extends ConsumerStatefulWidget {
   final String id;
@@ -73,7 +74,8 @@ class _MessageDetailScreenState extends ConsumerState<MessageDetailScreen> {
           .read(chatRoomProvider(widget.id).notifier)
           .sendImage(compressed ?? File(picked.path));
       if (!ok) _toast('서버에 연결 중이에요. 잠시 후 다시 보내주세요');
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       _toast('사진을 보내지 못했어요');
     }
   }
@@ -93,7 +95,8 @@ class _MessageDetailScreenState extends ConsumerState<MessageDetailScreen> {
       ref.invalidate(chatRoomsProvider);
       if (!mounted) return;
       context.pop();
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       _toast('채팅방을 나가지 못했어요');
     }
   }

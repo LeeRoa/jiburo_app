@@ -1,8 +1,5 @@
-import 'dart:ui' as ui;
-
-import 'package:jiburo_app/core/views/widgets/post_pin_marker.dart';
+import 'package:jiburo_app/core/views/widgets/map/spot_map.dart';
 import 'package:jiburo_app/models/map_position_model.dart';
-import 'package:kakao_map_sdk/kakao_map_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jiburo_app/core/theme/app_fonts.dart';
@@ -62,7 +59,7 @@ class MissingSpot extends StatelessWidget {
               ],
             ),
             if (isShow && spot != null)
-              _SpotMap(spot: spot!)
+              SpotMap(lat: spot!.lat, lng: spot!.lng)
             else
               Stack(
                 alignment: Alignment.center,
@@ -112,40 +109,6 @@ class MissingSpot extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// 저장 후 보이는 실종 위치 지도 미리보기 (스크롤과 겹치지 않도록 조작 불가)
-class _SpotMap extends StatelessWidget {
-  final MapPositionModel spot;
-  const _SpotMap({required this.spot});
-
-  @override
-  Widget build(BuildContext context) {
-    final position = LatLng(spot.lat, spot.lng);
-    return Container(
-      width: double.infinity,
-      height: 160,
-      clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-      child: IgnorePointer(
-        child: KakaoMap(
-          option: KakaoMapOption(position: position, zoomLevel: 16),
-          onMapReady: (controller) async {
-            await controller.labelLayer.addPoi(
-              position,
-              style: PoiStyle(
-                icon: await KImage.fromWidget(
-                  const PostPinMarker(),
-                  const ui.Size(48, 56),
-                ),
-                anchor: KPoint(0.5, 1.0),
-              ),
-            );
-          },
-        ),
-      ),
     );
   }
 }

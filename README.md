@@ -4,7 +4,7 @@
 
 ## 주요 기능
 
-- **홈:** 카카오맵에서 내 주변 실종 게시글 확인
+- **홈:** 지도에서 내 주변 실종 게시글 확인
 - **실종 등록:** 위치, 내용, 사진, 메모를 단계별로 입력
 - **메세지:** 게시글 기반 실시간 채팅 (텍스트, 사진)
 - **저장:** 저장한 게시글 목록
@@ -54,24 +54,6 @@ adb reverse tcp:8080 tcp:8080
 
 기기가 여러 대면 `flutter devices`로 기기 ID를 확인해 `adb -s <기기ID>`, `flutter run -d <기기ID>`로 지정합니다.
 
-## 카카오 설정
-
-카카오 로그인과 카카오맵을 쓰려면 [카카오 디벨로퍼스](https://developers.kakao.com)의 해당 앱에 아래 정보를 등록해야 합니다.
-
-- Android 패키지명: `com.ondo.jiburo.jiburo_app`
-- 디버그 키 해시: 개발 PC마다 다르므로 각자 추가
-
-디버그 키 해시는 아래 명령으로 확인합니다. Windows에서는 Git Bash에서 실행하세요.
-
-```bash
-keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android | openssl sha1 -binary | openssl base64
-```
-
-앱 키를 바꿀 때는 `.env`와 함께 아래 파일의 `kakao{앱 키}` 값도 수정해야 로그인 후 앱으로 돌아올 수 있습니다.
-
-- `android/app/src/main/AndroidManifest.xml`
-- `ios/Runner/Info.plist`
-
 ## 프로젝트 구조
 
 ```
@@ -98,7 +80,7 @@ lib/
 | 라우팅 | `go_router` |
 | HTTP 통신 | `dio` |
 | 실시간 채팅 | `stomp_dart_client` |
-| 지도 | `kakao_map_sdk` |
+| 지도 | `flutter_naver_map` (기본), `kakao_map_sdk` |
 | 토큰 저장 | `flutter_secure_storage` |
 
 ## 개발

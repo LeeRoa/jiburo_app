@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jiburo_app/core/network/token_holder.dart';
 import 'package:jiburo_app/core/storage/secure_storage_service.dart';
 import 'package:jiburo_app/features/auth/data/auth_repository_impl.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class AuthState {
   final String? accessToken;
@@ -58,7 +59,8 @@ class AuthNotifier extends Notifier<AuthState> {
     String? refreshToken;
     try {
       refreshToken = await storage.getRefreshToken();
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       return;
     }
     if (refreshToken == null) return;
@@ -75,7 +77,8 @@ class AuthNotifier extends Notifier<AuthState> {
       if (status != null && status >= 400 && status < 500) {
         await storage.deleteRefreshToken();
       }
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       // 그 외 오류: 로그아웃 상태로 시작
     }
   }
@@ -84,7 +87,8 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> signOut() async {
     try {
       await ref.read(authRepositoryProvider).logout();
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       // 네트워크 오류 등: 로컬 로그아웃만 진행
     }
     await logout();

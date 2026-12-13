@@ -12,6 +12,7 @@ import 'package:jiburo_app/features/lost_post/providers/add_post_provider.dart';
 import 'package:jiburo_app/features/lost_post/views/add-post/add_post_layout.dart';
 import 'package:jiburo_app/features/lost_post/views/add-post/widget/add_step.dart';
 import 'package:jiburo_app/features/lost_post/views/add-post/widget/animated_bottom.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class AddPostLastScreen extends ConsumerStatefulWidget {
   const AddPostLastScreen({super.key});
@@ -61,7 +62,8 @@ class _AddPostLastScreenState extends ConsumerState<AddPostLastScreen> {
           );
       if (!mounted) return;
       context.go(AppPaths.home); // 성공했을 때만 이동
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('게시글 등록에 실패했어요. 잠시 후 다시 시도해 주세요')),

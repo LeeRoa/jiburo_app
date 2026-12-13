@@ -2,21 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_compass/flutter_compass.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:jiburo_app/core/theme/app_fonts.dart';
-import 'package:jiburo_app/core/views/widgets/my_location_marker.dart';
-import 'package:jiburo_app/core/views/widgets/post_pin_marker.dart';
+import 'package:jiburo_app/core/views/widgets/map/map_frame.dart';
+import 'package:jiburo_app/core/views/widgets/map/my_location_marker.dart';
+import 'package:jiburo_app/core/views/widgets/map/post_pin_marker.dart';
 import 'package:jiburo_app/features/lost_post/dto/post_summary.dart';
-import 'package:jiburo_app/features/lost_post/providers/add_post_provider.dart';
-import 'package:jiburo_app/features/lost_post/providers/add_post_state.dart';
 import 'package:jiburo_app/features/lost_post/providers/location_state.dart';
-import 'package:jiburo_app/core/theme/app_colors.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 import 'package:kakao_map_sdk/kakao_map_sdk.dart';
-import 'package:jiburo_app/core/config/dev_flags.dart';
 
-class KakaoMapScreen extends ConsumerStatefulWidget {
+/// 카카오맵 인증 실패 원인 (인증과 관계없는 오류면 null)
+String? kakaoMapErrorMessage(Error error) {
+  debugPrint('[카카오맵 오류] $error');
+  return error is KakaoAuthError ? '카카오맵 인증 실패 (${error.code})' : null;
+}
+
+/// 카카오맵 화면 (직접 쓰지 않고 MapScreen을 통해 사용)
+class KakaoMapScreen extends StatefulWidget {
   final void Function() onTap;
   final void Function() onTapReset;
   final double floatingBottom;
@@ -49,11 +51,12 @@ class KakaoMapScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<KakaoMapScreen> createState() => _KakaoMapScreenState();
+  State<KakaoMapScreen> createState() => _KakaoMapScreenState();
 }
 
-class _KakaoMapScreenState extends ConsumerState<KakaoMapScreen> {
+class _KakaoMapScreenState extends State<KakaoMapScreen> {
   bool isMapReady = false;
+  String? mapError; // 지도를 불러오지 못한 원인
   KakaoMapController? mapController;
   LatLng? myPos;
   LatLng initialPos = LatLng(
@@ -188,7 +191,8 @@ class _KakaoMapScreenState extends ConsumerState<KakaoMapScreen> {
           );
         }
       } while (_pinsDirty && mounted);
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       // 마커 표시 실패는 지도 사용을 막지 않음
     } finally {
       _syncingPins = false;
@@ -241,108 +245,51 @@ class _KakaoMapScreenState extends ConsumerState<KakaoMapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final addPost = ref.watch(addPostProvider);
+    return MapFrame(
+      isLoading: !isMapReady,
+      error: mapError,
+      hasPin: widget.hasPin,
+      floatingBottom: widget.floatingBottom,
+      onMyLocation: _initLocation,
+      map: AbsorbPointer(
+        absorbing: !isMapReady,
+        child: KakaoMap(
+          option: KakaoMapOption(position: initialPos, zoomLevel: 16),
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          SizedBox.expand(
-            child: AbsorbPointer(
-              absorbing: !isMapReady,
-              // 에뮬레이터(x86_64)에서는 카카오맵 네이티브 라이브러리가 없어
-              // KakaoMap 위젯을 그리면 크래시하므로 대체 화면을 보여줌.
-              // (SKIP_KAKAO_MAP=true 로 실행했을 때만 적용, 평소에는 지도 그대로 사용)
-              child: isEmulator
-                  ? const ColoredBox(
-                color: Color(0xFFE0E0E0),
-                child: Center(child: Text('에뮬레이터: 지도 비활성화')),
-              )
-                  :KakaoMap(
-                option: KakaoMapOption(position: initialPos, zoomLevel: 16),
+          onMapReady: (controller) async {
+            mapController = controller;
 
-                onMapReady: (controller) async {
-                  mapController = controller;
+            _updateLocation(pos: initialPos, heading: _heading);
 
-                  _updateLocation(pos: initialPos, heading: _heading);
+            // 카메라 이동완료 후 딜레이, 딜레이 되는 동안 지도 준비
+            Future.delayed(Duration(milliseconds: 800), () {
+              if (mounted) setState(() => isMapReady = true);
+            });
 
-                  // 카메라 이동완료 후 딜레이, 딜레이 되는 동안 지도 준비
-                  Future.delayed(Duration(milliseconds: 800), () {
-                    if (mounted) setState(() => isMapReady = true);
-                  });
+            // 현재 위치 추적
+            await _initLocation();
+            _notifyViewport();
+            _syncPins();
+          },
 
-                  // 현재 위치 추적
-                  await _initLocation();
-                  _notifyViewport();
-                  _syncPins();
-                },
+          onMapError: (error) {
+            final message = kakaoMapErrorMessage(error);
+            if (message == null || !mounted) return;
+            setState(() => mapError = message);
+          },
 
-                // onMapClick: (point, position) => widget.onTap.call(),
-                onCameraMoveStart: (gestureType) {
-                  if (gestureType == GestureType.pan) {
-                    widget.onTap.call();
-                  }
-                },
-                onCameraMoveEnd: (position, gestureType) {
-                  _notifyViewport();
-                  if (gestureType == GestureType.pan) {
-                    widget.onTapReset.call();
-                  }
-                },
-              ),
-            ),
-          ),
-
-          if (widget.hasPin)
-            Positioned(
-              top: 280,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(10),
-                      height: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: AppColors.point50,
-                      ),
-                      child: Text(
-                        addPost.locationName ?? '서울시청',
-                        style: AppFonts.l1nM.copyWith(color: AppColors.white),
-                      ),
-                    ),
-                    SvgPicture.asset('assets/images/balloon_tail.svg'),
-                  ],
-                ),
-              ),
-            ),
-
-          // 지도를 건너뛰는 모드에서는 onMapReady가 호출되지 않으므로 스켈레톤을 숨김
-          if (!isMapReady && !isEmulator )
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/map_skeleton.png',
-                fit: BoxFit.cover,
-              ),
-            ),
-        ],
-      ),
-
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: widget.floatingBottom),
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: FloatingActionButton(
-            onPressed: _initLocation,
-            backgroundColor: AppColors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(80),
-            ),
-            child: Icon(Icons.my_location, color: AppColors.blue, size: 20),
-          ),
+          // onMapClick: (point, position) => widget.onTap.call(),
+          onCameraMoveStart: (gestureType) {
+            if (gestureType == GestureType.pan) {
+              widget.onTap.call();
+            }
+          },
+          onCameraMoveEnd: (position, gestureType) {
+            _notifyViewport();
+            if (gestureType == GestureType.pan) {
+              widget.onTapReset.call();
+            }
+          },
         ),
       ),
     );

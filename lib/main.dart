@@ -7,6 +7,7 @@ import 'package:jiburo_app/core/provider/locale_provider.dart';
 import 'package:jiburo_app/core/utils/i18n_manager.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jiburo_app/core/network/api_config.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
 import 'core/routes/app_router.dart';
@@ -35,6 +36,7 @@ void main() async {
 
   runApp(
     ProviderScope(
+      observers: [ErrorLogObserver()],
       overrides: [localeProvider.overrideWithValue(finalLanguage)],
       child: const MyApp(),
     ),

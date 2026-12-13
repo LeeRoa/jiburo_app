@@ -11,6 +11,7 @@ import 'package:jiburo_app/features/chat/dto/chat_dtos.dart';
 import 'package:jiburo_app/features/lost_post/dto/post_summary.dart';
 import 'package:jiburo_app/features/lost_post/dto/presigned_url_request.dto.dart';
 import 'package:jiburo_app/features/lost_post/data/lost_post_repository_impl.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 /// 내 사용자 ID (액세스 토큰 JWT의 sub), 내 메시지 구분용
 final myUserIdProvider = Provider<String?>((ref) {
@@ -21,7 +22,8 @@ final myUserIdProvider = Provider<String?>((ref) {
     final payload = token.split('.')[1];
     final json = utf8.decode(base64Url.decode(base64Url.normalize(payload)));
     return (jsonDecode(json) as Map<String, dynamic>)['sub'] as String?;
-  } catch (_) {
+  } catch (e, stack) {
+    logError(e, stack);
     return null;
   }
 });

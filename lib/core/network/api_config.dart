@@ -7,8 +7,15 @@ const String apiBaseUrl = String.fromEnvironment(
 );
 
 /// 카카오 네이티브 앱 키 (카카오 디벨로퍼스 > 앱 키 > 네이티브 앱 키).
-/// 지도 SDK 초기화에 쓰는 키와 같은 앱의 키이며, Android/iOS 설정의 `kakao{키}` 스킴과 일치해야 한다.
+/// 로그인과 지도에 함께 사용하며, Android/iOS 설정의 `kakao{키}` 스킴과 일치해야 한다.
 const String kakaoNativeAppKey = String.fromEnvironment(
   'KAKAO_NATIVE_APP_KEY',
   defaultValue: '04be74ed68285278b91727fd307d390d',
+);
+
+/// 네이버 지도 Client ID (네이버 클라우드 플랫폼 > Maps > Application 인증 정보).
+/// 앱의 패키지명(Android)과 번들 ID(iOS)가 같은 Application에 등록되어 있어야 한다.
+const String naverMapClientId = String.fromEnvironment(
+  'NAVER_MAPS_CLIENT_ID',
+  defaultValue: 'al9ghtmjeb',
 );

@@ -7,6 +7,7 @@ import 'package:jiburo_app/core/utils/auth_guard.dart';
 import 'package:jiburo_app/core/views/widgets/empty_widget.dart';
 import 'package:jiburo_app/features/lost_post/providers/post_providers.dart';
 import 'package:jiburo_app/features/lost_post/views/widget/post_card.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 /// 저장(관심)한 게시글 목록
 class SaveScreen extends ConsumerWidget {
@@ -22,7 +23,8 @@ class SaveScreen extends ConsumerWidget {
     if (!requireLogin(context, ref)) return;
     try {
       await ref.read(likedPostIdsProvider.notifier).toggle(id);
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,

@@ -18,7 +18,9 @@ dependencies:
   fluttertoast: ^9.0.0
   # 앱 알림, 지도등 허가요청
   permission_handler: ^12.0.1
-  # 카카오맵
+  # 네이버 지도 (기본 지도)
+  flutter_naver_map: ^1.4.4
+  # 카카오맵 (MAP_PROVIDER=kakao일 때 사용)
   kakao_map_sdk: ^1.2.5
   # 카카오 sdk 설정 패키지
   kakao_flutter_sdk_common: ^1.10.0

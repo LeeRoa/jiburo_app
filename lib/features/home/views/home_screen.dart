@@ -6,8 +6,9 @@ import 'package:jiburo_app/features/lost_post/data/lost_post_repository_impl.dar
 import 'package:jiburo_app/features/lost_post/dto/post_summary.dart';
 import 'package:jiburo_app/core/views/widgets/app-bar/index_app_bar.dart';
 import 'package:jiburo_app/core/views/widgets/plain_layout.dart';
-import 'package:jiburo_app/core/views/kakao_map_screen.dart';
+import 'package:jiburo_app/core/views/widgets/map/map_screen.dart';
 import 'package:jiburo_app/features/lost_post/views/widget/bottom-sheet/draggable_scrollable_widget.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -39,7 +40,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             maxLng: maxLng,
           );
       if (mounted) setState(() => _pins = pins);
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       // 마커 조회 실패 시 기존 마커 유지
     }
   }
@@ -65,7 +67,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // AbsorbPointer 레이어 됐을 때 밑바닥 터치 (false)
           AbsorbPointer(
             absorbing: false,
-            child: KakaoMapScreen(
+            child: MapScreen(
               onTap: () => setMapTab(true),
               onTapReset: () => setMapTab(false),
               pins: _pins,

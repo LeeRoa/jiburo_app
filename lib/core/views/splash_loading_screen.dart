@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
@@ -10,6 +11,7 @@ import 'package:jiburo_app/features/lost_post/providers/location_state.dart';
 import 'package:jiburo_app/core/theme/app_colors.dart';
 import 'package:kakao_map_sdk/kakao_map_sdk.dart';
 import 'package:jiburo_app/core/config/dev_flags.dart';
+import 'package:jiburo_app/core/config/map_config.dart';
 import 'package:jiburo_app/core/network/api_config.dart';
 
 class SplashLoadingScreen extends ConsumerStatefulWidget {
@@ -27,7 +29,7 @@ class _SplashLoadingScreenState extends ConsumerState<SplashLoadingScreen> {
     await Future.wait([
       // 자동 로그인 (스플래시 대기 시간과 병렬 처리)
       ref.read(authProvider.notifier).restoreSession(),
-      _initKakaoMap(),
+      _initMap(),
       _getCurrentLocation(),
       Future.delayed(Duration(seconds: 3)),
     ]);
@@ -37,9 +39,21 @@ class _SplashLoadingScreenState extends ConsumerState<SplashLoadingScreen> {
     context.go(AppPaths.home);
   }
 
-  Future<void> _initKakaoMap() async {
-    if (isEmulator) return; // 에뮬레이터(x86_64)에서는 SDK 초기화 건너뜀
-    await KakaoMapSdk.instance.initialize(kakaoNativeAppKey);
+  /// 환경 값 MAP_PROVIDER로 선택한 지도 SDK만 초기화
+  Future<void> _initMap() async {
+    if (isEmulator) return; // 에뮬레이터에서는 지도를 쓰지 않으므로 초기화 건너뜀
+    switch (mapProvider) {
+      case MapProvider.naver:
+        await FlutterNaverMap().init(
+          clientId: naverMapClientId,
+          onAuthFailed: (e) {
+            debugPrint('[네이버 지도 인증 실패] $e');
+            naverMapError.value = '네이버 지도 인증 실패 (${e.code})';
+          },
+        );
+      case MapProvider.kakao:
+        await KakaoMapSdk.instance.initialize(kakaoNativeAppKey);
+    }
   }
 
   Future<void> _getCurrentLocation() async {

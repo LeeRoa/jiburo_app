@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jiburo_app/core/routes/app_paths.dart';
 import 'package:jiburo_app/core/utils/unfocus_input.dart';
-import 'package:jiburo_app/core/views/kakao_map_screen.dart';
+import 'package:jiburo_app/core/views/widgets/map/map_screen.dart';
 import 'package:jiburo_app/core/views/widgets/app-bar/index_app_bar.dart';
 import 'package:jiburo_app/core/views/widgets/plain_layout.dart';
 import 'package:jiburo_app/features/lost_post/providers/add_post_provider.dart';
@@ -37,7 +37,7 @@ class AddPostLayout extends StatelessWidget {
             if (hasMap)
               AbsorbPointer(
                 absorbing: false,
-                child: KakaoMapScreen(
+                child: MapScreen(
                   onTap: () => {},
                   onTapReset: () => {},
                   floatingBottom: 180,

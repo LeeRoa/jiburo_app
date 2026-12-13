@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jiburo_app/features/lost_post/data/lost_post_repository_impl.dart';
 import 'package:jiburo_app/features/lost_post/dto/lost_post_create_request.dto.dart';
 import 'package:jiburo_app/features/lost_post/providers/add_post_state.dart';
+import 'package:jiburo_app/core/utils/error_logger.dart';
 
 class AddPostNotifier extends StateNotifier<AddPostState> {
   AddPostNotifier() : super(AddPostState());
@@ -115,7 +116,8 @@ class AddPostNotifier extends StateNotifier<AddPostState> {
             ),
           );
       reset(); // 성공 시에만 입력값 초기화 (실패하면 사용자가 다시 시도할 수 있게 유지)
-    } catch (_) {
+    } catch (e, stack) {
+      logError(e, stack);
       state = state.copyWith(isDone: state.isDone, isLoading: false);
       rethrow;
     }
