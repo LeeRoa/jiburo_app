@@ -72,3 +72,46 @@ android {
 flutter {
     source = "../.."
 }
+
+// USB 케이블로 연결된 기기가 있으면 디버그 빌드 전에 adb reverse를 자동 실행 (실제 기기 → PC 서버 연결)
+// 포트는 .env의 API_BASE_URL을 따르고, 주소에 포트가 없으면 8080을 쓴다
+// 실패하면 원인을 보여주고 빌드를 멈춘다 (케이블로 연결된 기기가 없으면 그냥 넘어감)
+// 윈도우에서 Gradle 한글 출력이 깨지므로 메시지는 영어로 쓴다
+val adbReverse by tasks.registering {
+    val port = Regex(":(\\d+)").find(envValues["API_BASE_URL"].orEmpty())?.groupValues?.get(1) ?: "8080"
+    val adb = android.adbExecutable.absolutePath
+    doLast {
+        fun runAdb(vararg args: String): String {
+            val (code, output) = try {
+                val process = ProcessBuilder(adb, *args).redirectErrorStream(true).start()
+                val text = process.inputStream.bufferedReader().readText().trim()
+                process.waitFor() to text
+            } catch (e: java.io.IOException) {
+                throw GradleException("[adb reverse FAILED] Could not run adb.\nCause: ${e.message}", e)
+            }
+            if (code != 0) {
+                throw GradleException("[adb reverse FAILED] adb ${args.joinToString(" ")}\nCause: $output")
+            }
+            return output
+        }
+
+        runAdb("devices").lines()
+            .filter { "\t" in it }
+            .map { it.substringBefore("\t") to it.substringAfter("\t").trim() }
+            // 에뮬레이터와 무선 디버깅 기기는 제외하고 케이블로 연결된 기기만
+            .filterNot { (id, _) -> id.startsWith("emulator-") || ":" in id || "_adb-tls-connect" in id }
+            .forEach { (id, state) ->
+                if (state != "device") {
+                    val reason = when (state) {
+                        "unauthorized" -> "USB debugging is not allowed. Accept the popup on the phone."
+                        "offline" -> "The phone is not responding. Unplug and reconnect the cable."
+                        else -> "Device state is '$state'."
+                    }
+                    throw GradleException("[adb reverse FAILED] device $id\nCause: $reason")
+                }
+                runAdb("-s", id, "reverse", "tcp:$port", "tcp:$port")
+                logger.lifecycle("adb reverse connected: $id (port $port)")
+            }
+    }
+}
+tasks.matching { it.name == "preDebugBuild" }.configureEach { dependsOn(adbReverse) }

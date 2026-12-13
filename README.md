@@ -46,13 +46,15 @@ Android Studio에서는 **Run → Edit Configurations → Additional run args**�
 
 #### Android 실제 기기로 실행
 
-폰의 개발자 옵션에서 USB 디버깅을 켜고 연결한 뒤, 폰의 `localhost:8080`을 PC 서버로 이어줍니다. 케이블을 다시 연결할 때마다 실행해야 합니다.
+폰의 개발자 옵션에서 USB 디버깅을 켜고 케이블로 연결한 뒤 앱을 실행합니다. `.env`의 `API_BASE_URL`은 `http://localhost:8080`으로 둡니다.
+
+케이블로 연결된 기기가 있으면 디버그 빌드 때 `adb reverse`가 자동으로 실행되어 폰의 `localhost:8080`이 PC 서버로 이어집니다. 실패하면 원인을 표시하고 빌드를 멈춥니다. 앱 실행 중에 케이블을 다시 연결했다면 앱을 다시 실행하거나 아래 명령을 직접 실행하세요.
 
 ```bash
 adb reverse tcp:8080 tcp:8080
 ```
 
-기기가 여러 대면 `flutter devices`로 기기 ID를 확인해 `adb -s <기기ID>`, `flutter run -d <기기ID>`로 지정합니다.
+기기가 여러 대면 `flutter devices`로 기기 ID를 확인해 `flutter run -d <기기ID>`로 지정합니다.
 
 ## 프로젝트 구조
 
