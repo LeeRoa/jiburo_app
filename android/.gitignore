@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# 공용 디버그 키스토어 (릴리스 키는 올리지 말 것)
+!app/debug.keystore

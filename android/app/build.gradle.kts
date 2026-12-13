@@ -45,6 +45,16 @@ android {
         manifestPlaceholders["kakaoNativeAppKey"] = kakaoKey
     }
 
+    // 디버그 키스토어 공유 (카카오 키 해시 통일)
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
