@@ -49,3 +49,6 @@ macos/Flutter/GeneratedPluginRegistrant.swift
 # 실행 환경 값 (--dart-define-from-file)
 .env*
 !.env.example
+
+# .env에서 생성되는 iOS 설정
+ios/Flutter/Env.xcconfig

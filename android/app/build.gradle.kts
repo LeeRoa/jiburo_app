@@ -5,6 +5,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// 프로젝트 루트의 .env를 읽는다 (Dart의 --dart-define-from-file=.env와 같은 파일).
+val envValues: Map<String, String> = rootProject.projectDir.parentFile.resolve(".env")
+    .takeIf { it.exists() }
+    ?.readLines()
+    ?.map { it.trim() }
+    ?.filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+    ?.associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+    ?: emptyMap()
+
 android {
     namespace = "com.ondo.jiburo.jiburo_app"
     compileSdk = flutter.compileSdkVersion
@@ -30,6 +39,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // AndroidManifest.xml의 kakao${kakaoNativeAppKey} 스킴에 들어갈 값 (.env의 KAKAO_NATIVE_APP_KEY)
+        val kakaoKey = envValues["KAKAO_NATIVE_APP_KEY"].orEmpty()
+        if (kakaoKey.isBlank()) logger.warn("WARNING: .env의 KAKAO_NATIVE_APP_KEY가 비어 있습니다. 카카오 로그인 복귀가 동작하지 않습니다.")
+        manifestPlaceholders["kakaoNativeAppKey"] = kakaoKey
     }
 
     buildTypes {

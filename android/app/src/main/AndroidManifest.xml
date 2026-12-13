@@ -33,7 +33,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="kakao54b8d7c26f777cbf09b20c3760b731d5" android:host="oauth" />
+                <data android:scheme="kakao${kakaoNativeAppKey}" android:host="oauth" />
             </intent-filter>
         </activity>
         <!-- 구글·네이버 웹 로그인 결과(jiburo://)를 앱으로 돌려받는 액티비티 (flutter_web_auth_2) -->

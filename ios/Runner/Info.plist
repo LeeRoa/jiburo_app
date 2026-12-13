@@ -47,7 +47,7 @@
             <key>CFBundleURLSchemes</key>
             <array>
               <string>jiburo</string>
-              <string>kakao54b8d7c26f777cbf09b20c3760b731d5</string>
+              <string>kakao$(KAKAO_NATIVE_APP_KEY)</string>
             </array>
           </dict>
         </array>
